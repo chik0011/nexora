@@ -43,7 +43,7 @@ class UserCreateCommand
             ->setPlainPassword($plainPassword)
             ->setRoles($admin ? ['ROLE_ADMIN'] : []);
 
-        $violations = $this->validator->validate($user);
+        $violations = $this->validator->validate($user, null, ['Default', 'user:create']);
 
         if (count($violations) > 0) {
             foreach ($violations as $violation) {

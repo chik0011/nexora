@@ -6,6 +6,7 @@ use App\Repository\UserRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 
@@ -17,11 +18,13 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 #[ORM\HasLifecycleCallbacks]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
+    #[Groups(['user:read'])]
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
 
+    #[Groups(['user:read'])]
     #[Assert\NotBlank()]
     #[Assert\Email()]
     #[ORM\Column(length: 180)]
@@ -42,19 +45,24 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      * * contient au moins un caractère spécial qui n'est pas un espace
      * * fait entre 8 et 32 caractères de long
      */
-    #[Assert\NotBlank]
-    #[Assert\PasswordStrength(minScore: Assert\PasswordStrength::STRENGTH_MEDIUM)]
-    #[Assert\Regex('/^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*\W)(?!.*\s).{8,32}$/')]
-    #[Assert\NotCompromisedPassword]
+    #[Assert\NotBlank(groups: ['user:create'])]
+    #[Assert\PasswordStrength(
+        minScore: Assert\PasswordStrength::STRENGTH_MEDIUM,
+        groups: ['user:create']
+    )]
+    #[Assert\Regex('/^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*\W)(?!.*\s).{8,32}$/', groups: ['user:create'])]
+    #[Assert\NotCompromisedPassword(groups: ['user:create'], skipOnError: true)]
     private ?string $plainPassword = null;
 
     #[ORM\Column]
     private ?string $password = null;
 
+    #[Groups(['user:read'])]
     #[Assert\NotBlank()]
     #[ORM\Column(length: 100)]
     private ?string $firstName = null;
 
+    #[Groups(['user:read'])]
     #[Assert\NotBlank()]
     #[ORM\Column(length: 100)]
     private ?string $lastName = null;
@@ -248,6 +256,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\PrePersist]
     public function setUpdatedAtValue(): void
+    {
+        $this->updatedAt = new \DateTimeImmutable();
+    }
+
+    #[ORM\PreUpdate]
+    public function updateTimestamp(): void
     {
         $this->updatedAt = new \DateTimeImmutable();
     }
