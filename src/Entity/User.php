@@ -51,7 +51,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         groups: ['user:create']
     )]
     #[Assert\Regex('/^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*\W)(?!.*\s).{8,32}$/', groups: ['user:create'])]
-    #[Assert\NotCompromisedPassword(groups: ['user:create'], skipOnError: true)]
+    #[Assert\NotCompromisedPassword(skipOnError: true, groups: ['user:create'])]
     private ?string $plainPassword = null;
 
     #[ORM\Column]
@@ -69,7 +69,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[Assert\Regex(
         pattern: '/^(?:\+33|0)[1-9]\d{8}$/',
-        message: 'Numéro de téléphone invalide.',
+        message: 'Invalid phone number',
     )]
     #[ORM\Column(length: 20, nullable: true)]
     private ?string $phone = null;
