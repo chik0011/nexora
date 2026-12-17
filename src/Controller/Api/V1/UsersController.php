@@ -7,6 +7,7 @@ namespace App\Controller\Api\V1;
 use App\Dto\User\UserCreateDto;
 use App\Dto\User\UserUpdateDto;
 use App\Entity\User;
+use App\Repository\UserRepository;
 use App\Security\Voter\UserEditVoter;
 use App\Service\UserManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -62,6 +63,21 @@ final class UsersController extends AbstractController
 
         return $this->json(
             $user,
+            Response::HTTP_OK,
+            [],
+            ['groups' => ['user:read']]
+        );
+    }
+
+    #[Route('', name: 'api_v1_users_get', methods: ['GET'])]
+    public function get(UserRepository $repository): JsonResponse
+    {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+
+        $users = $repository->findAll();
+
+        return $this->json(
+            $users,
             Response::HTTP_OK,
             [],
             ['groups' => ['user:read']]
